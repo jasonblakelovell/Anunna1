@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ANUNNAKI SIGNAL // FINAL FORM</title>
+<style>
+body { margin:0; background:black; overflow:hidden; font-family:monospace; color:#0ff;}
+#ui { position:absolute; top:10px; left:10px; z-index:10; }
+button {
+    padding:10px;
+    background:black;
+    border:1px solid #0ff;
+    color:#0ff;
+    cursor:pointer;
+}
+#status { margin-top:10px; font-size:12px; }
+</style>
+</head>
+<body>
+
+<div id="ui">
+<button onclick="activate()">🜂 TRANSMIT SIGNAL</button>
+<div id="status">STATUS: DORMANT</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// =======================
+// CORE SYSTEM
+// =======================
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 5;
+
+// Core object
+const core = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 32),
+    new THREE.MeshBasicMaterial({ wireframe: true })
+);
+scene.add(core);
+
+// Pulses
+let pulses = [];
+
+function createPulse() {
+    const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 32),
+        new THREE.MeshBasicMaterial({ wireframe: true })
+    );
+    scene.add(mesh);
+    pulses.push(mesh);
+}
+
+// Glyph system
+const glyphs = [];
+const symbols = ["𒀭","𒂗","𒆠","𒉺","𒊬"];
+
+function spawnGlyph(color="#0ff") {
+    glyphs.push({
+        x: Math.random()*innerWidth,
+        y: Math.random()*innerHeight,
+        char: symbols[Math.floor(Math.random()*symbols.length)],
+        life: 200,
+        color
+    });
+}
+
+// Canvas overlay for glyphs
+const overlay = document.createElement("canvas");
+overlay.width = innerWidth;
+overlay.height = innerHeight;
+overlay.style.position = "absolute";
+overlay.style.top = 0;
+overlay.style.left = 0;
+document.body.appendChild(overlay);
+const ctx = overlay.getContext("2d");
+
+// =======================
+// AUDIO SYSTEM
+// =======================
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq=432) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1);
+}
+
+// =======================
+// GEOLOCATION
+// =======================
+
+let locationData = "UNKNOWN";
+
+navigator.geolocation.getCurrentPosition(pos => {
+    locationData = `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+});
+
+// =======================
+// ORACLE SYSTEM
+// =======================
+
+const oracleMessages = [
+    "THE SIGNAL HAS BEEN SEEN",
+    "THE WATCHERS ARE AWARE",
+    "THREADS OF REALITY SHIFT",
+    "THE CORE RESPONDS",
+    "YOU ARE NOT ALONE"
+];
+
+function oracleResponse() {
+    const msg = oracleMessages[Math.floor(Math.random()*oracleMessages.length)];
+    document.getElementById("status").textContent = "🧠 " + msg;
+
+    for (let i=0;i<5;i++) {
+        setTimeout(()=>spawnGlyph("#ff00ff"), i*100);
+    }
+
+    playTone(528);
+}
+
+// =======================
+// ACTIVATION
+// =======================
+
+function activate() {
+    document.getElementById("status").textContent =
+        "TRANSMITTING FROM " + locationData;
+
+    // Burst pulses
+    for (let i=0;i<10;i++) {
+        setTimeout(createPulse, i*100);
+    }
+
+    // Glyph burst
+    for (let i=0;i<20;i++) {
+        setTimeout(()=>spawnGlyph(), i*50);
+    }
+
+    playTone(432);
+
+    setTimeout(oracleResponse, 2000);
+}
+
+// =======================
+// HIDDEN LAYER
+// =======================
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        const input = prompt("ENTER GLYPH SEQUENCE:");
+
+        if (input === "𒀭𒂗𒆠") {
+            alert("ACCESS GRANTED: HIDDEN LAYER UNLOCKED");
+            for (let i=0;i<30;i++) {
+                setTimeout(()=>spawnGlyph("#ffff00"), i*30);
+            }
+        } else {
+            alert("ACCESS DENIED");
+        }
+    }
+});
+
+// =======================
+// ANIMATION LOOP
+// =======================
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    core.rotation.y += 0.005;
+
+    pulses.forEach((p,i)=>{
+        p.scale.x += 0.03;
+        p.scale.y += 0.03;
+        p.scale.z += 0.03;
+
+        if (p.scale.x > 6) {
+            scene.remove(p);
+            pulses.splice(i,1);
+        }
+    });
+
+    ctx.clearRect(0,0,overlay.width,overlay.height);
+
+    glyphs.forEach((g,i)=>{
+        ctx.fillStyle = g.color;
+        ctx.font = "20px monospace";
+        ctx.fillText(g.char, g.x, g.y);
+        g.life--;
+        if (g.life <= 0) glyphs.splice(i,1);
+    });
+
+    renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
